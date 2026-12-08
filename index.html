@@ -60,6 +60,22 @@ button.ghost{background:var(--bg);color:var(--navy2)}
 .map img{width:100%;border-radius:12px;display:block}
 .addr{font-size:14px;margin-top:10px}
 .addr b{color:var(--navy2)}
+.draw label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.draw input[type=text],.draw input[type=tel]{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.draw input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.draw .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin:14px 0;font-weight:400}
+.draw .agree input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
+.draw .go{width:100%;padding:14px;font-size:16px}
+.draw .go[disabled]{opacity:.5}
+.draw .msg{margin-top:12px;font-size:14px;font-weight:700;border-radius:10px;padding:10px 12px;display:none}
+.draw .msg.ok{display:block;background:#e6f6ec;color:#146c2e}
+.draw .msg.err{display:block;background:#fdebec;color:#a31d2b}
+.draw .done{font-size:15px;line-height:1.6}
+section.card{scroll-margin-top:68px}
+.lucky{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#ffd75e,#f3a712);color:#3b2600;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:900;font-size:16px;text-decoration:none;box-shadow:0 6px 20px rgba(5,12,40,.3);animation:bob 2s ease-in-out infinite}
+.lucky .e{font-size:26px}
+.lucky small{display:block;font-weight:500;font-size:12px;opacity:.85}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 footer{color:#b9c6ee;font-size:12px;text-align:center;padding:4px 20px 30px;background:#1d3a8a}
 </style>
 <header class="hero">
@@ -70,9 +86,10 @@ footer{color:#b9c6ee;font-size:12px;text-align:center;padding:4px 20px 30px;back
   <div class="venue" data-en="Hankuk University of Foreign Studies, Seoul Campus">한국외국어대학교 서울캠퍼스</div>
 </header>
 <nav class="nav" id="nav">
-  <a href="#wifi" class="on" data-en="Wi-Fi">와이파이</a><a href="#time" data-en="Schedule">시간표</a><a href="#map" data-en="Directions">찾아오시는 길</a>
+  <a href="#wifi" class="on" data-en="Wi-Fi">와이파이</a><a href="#time" data-en="Schedule">시간표</a><a href="#draw" data-en="🎁 Lucky Draw">🎁 럭키드로우</a><a href="#map" data-en="Directions">찾아오시는 길</a>
 </nav>
 <main>
+<a class="lucky" id="luckybn" href="#draw"><span class="e">🎁</span><span data-en="Enter the Lucky Draw!<small>Tap to enter 🍀 Winners announced at the Opening Ceremony</small>">럭키드로우 응모하기!<small>눌러서 응모하세요 🍀 개회식에서 추첨합니다</small></span><span class="e" style="margin-left:auto">🍀</span></a>
 <section class="card" id="wifi">
   <h2 data-en="Wi-Fi">와이파이 안내</h2>
   <h3 data-en="Social Sciences Building (4th floor session rooms)">사회과학관 (4층 세션장)</h3>
@@ -89,6 +106,21 @@ footer{color:#b9c6ee;font-size:12px;text-align:center;padding:4px 20px 30px;back
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
   <p class="note" data-en="See the program book for presenters and paper details.">세션 상세(발표자·논문)는 프로그램북을 참고해 주세요.</p>
+</section>
+
+<section class="card draw" id="draw">
+  <h2 data-en="🎁 Lucky Draw Entry">🎁 럭키드로우 응모</h2>
+  <div id="drawform">
+    <p style="font-size:14px;color:var(--mute)" data-en="Enter your name and the last 4 digits of your phone number. Winners will be announced at the Opening Ceremony, so please stay for the draw.">성함과 전화번호 뒷자리 4자리를 입력하시면 응모됩니다. 추첨은 개회식에서 진행합니다.</p>
+    <label for="dn" data-en="Name">성함</label>
+    <input id="dn" type="text" maxlength="30" autocomplete="name" placeholder="홍길동" data-en-ph="Your name">
+    <label for="dp" data-en="Last 4 digits of phone number">전화번호 뒷자리 4자리</label>
+    <input id="dp" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
+    <label class="agree"><input id="da" type="checkbox"><span data-en="I agree to the collection and use of my name and the last 4 digits of my phone number for the lucky draw only. The data will be deleted after the draw.">경품 추첨 및 당첨자 확인을 위해 성함과 전화번호 뒷자리를 수집·이용하는 데 동의합니다. 수집 정보는 추첨 후 파기합니다.</span></label>
+    <button class="go" id="dgo" data-en="🎉 Enter the draw">🎉 응모하기</button>
+    <div class="msg" id="dmsg" role="status"></div>
+  </div>
+  <div class="done" id="ddone" hidden></div>
 </section>
 
 <section class="card map" id="map">
@@ -108,8 +140,8 @@ footer{color:#b9c6ee;font-size:12px;text-align:center;padding:4px 20px 30px;back
 <script>
 var LANG="ko";try{if(localStorage.getItem('kaidec-lang')==='en')LANG='en'}catch(e){}
 var WIFI="WIFI:T:WPA;S:KAIDEC;P:kaidecwinter2026;;";
-var T={ko:{all:"전체",aud:"대강당",rm:"호",ing:"진행 중",none:"사이버관 대강당 · 09:00~10:20 세션 없음",copy:"비밀번호 복사",copied:"복사됨 ✓",longp:"비밀번호를 길게 눌러 복사하세요"},
-en:{all:"All",aud:"Main Hall",rm:"",ing:"Now",none:"Cyber Hall Main Auditorium · no session 09:00–10:20",copy:"Copy password",copied:"Copied ✓",longp:"Long-press the password to copy"}};
+var T={ko:{all:"전체",aud:"대강당",rm:"호",ing:"진행 중",none:"사이버관 대강당 · 09:00~10:20 세션 없음",copy:"비밀번호 복사",copied:"복사됨 ✓",longp:"비밀번호를 길게 눌러 복사하세요",dgo:"🎉 응모하기",dsend:"전송 중…",dname:"성함을 입력해 주세요.",dphone:"전화번호 뒷자리 4자리를 숫자로 입력해 주세요.",dagree:"개인정보 수집·이용에 동의해 주세요.",dok:"응모가 완료되었습니다 🎉🍀",ddup:"이미 응모하셨습니다.",dclosed:"응모가 마감되었습니다.",derr:"전송에 실패했습니다. 잠시 후 다시 시도해 주세요.",dsoon:"응모 접수 준비 중입니다.",dph:"홍길동"},
+en:{all:"All",aud:"Main Hall",rm:"",ing:"Now",none:"Cyber Hall Main Auditorium · no session 09:00–10:20",copy:"Copy password",copied:"Copied ✓",longp:"Long-press the password to copy",dgo:"🎉 Enter the draw",dsend:"Sending…",dname:"Please enter your name.",dphone:"Please enter the last 4 digits of your phone number.",dagree:"Please agree to the data collection.",dok:"You are entered! 🎉",ddup:"You have already entered.",dclosed:"Entries are closed.",derr:"Submission failed. Please try again shortly.",dsoon:"Entries will open soon.",dph:"Your name"}};
 // [시작,끝,[ko,en],eng여부,[부가ko,부가en]]
 var R={
 "aud": [
@@ -677,6 +709,7 @@ function applyLang(){document.documentElement.lang=LANG;
  [].forEach.call(document.querySelectorAll('[data-en]'),function(el){if(!el.dataset.ko)el.dataset.ko=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.ko});
  document.getElementById('lang').textContent=LANG==='en'?'한국어':'EN';
  document.getElementById('copy').textContent=T[LANG].copy;
+ document.getElementById('dgo').textContent=T[LANG].dgo;document.getElementById('dn').placeholder=T[LANG].dph;if(window.drawRefresh)drawRefresh();
  document.title=LANG==='en'?'2026 KAIDEC Winter Conference – Guide':'2026 KAIDEC 동계학술대회 현장 안내';
  drawTabs();show(cur)}
 try{var s=localStorage.getItem('kaidec-room');if(s&&keys.indexOf(s)>-1)cur=s}catch(e){}
@@ -688,6 +721,30 @@ document.getElementById('copy').onclick=function(){var b=this,t=document.getElem
  function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('pw'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=T[LANG].longp}};
 document.getElementById('qrbtn').onclick=function(){var box=document.getElementById('qrbox');box.hidden=!box.hidden;
  if(!box.hidden&&!document.getElementById('qrimg').src){document.getElementById('qrimg').src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAuQAAALkAQAAAABv3x3IAAAE0UlEQVR4Xu2dW3LjIBBF0dT8OzuY/S8rO7BWoCna4OZheXynRByUcz5cjh8qAkd0gaFZtjCO9de4a4cQuPoe1Aw1o4IzOKOCMzijgjM4o4IzOKOCMzijgjM4o4IzOKOCMzijgjM4o4IzOKOCMzijgjO7bHe6j1ziW9dw+0iIf9qDvZaw1xrsI8aVeudeVcEZnFHBGZxR+UJnPCJaIHXWZQnxYds+4zPDI+zu176y7IfzhfV+OJSdfkYFZ3BGBWf2+N28kaLmJQ1Jl3C5B9j8WgypIYbZ4LG3+VqGeudeVcEZnFHBGZxR+Q7O2HSvDVpDCEskPft4/t98h7L/L5Sde1UFZ3BGBWfO6Ew7Xu1Y87xvHK/68NVe/efeV5w5ozO0Kq2qgjM4ozKzM21c7UKlRVOLoRZhffbXp4X3I+zMNUPZ6QlUcAZnVHDm9M6sNsWbKP/by7Yty5+0Hni5z/6mZ7tfw5nzO3M49DOn72cOB2dwRmWsM8V49fmsrr27+7DD2LJzdepdBWdwRgVncEam3L/a7Eb1/at5w6pvXS33tDrVjhv2rz6Be5V7VQVncEYFZ97jTBFXU6iMw9JbNog+mja7Vj1XRHpm33XIC/GmVuVues/dRL1T7yo4c0Zn9tcDl1tXM7Z4aYv7V9PPr76WqdrOmsGZMzpDq9KqKjiDMyozO9OOVz1xYTPn6xO/OUnhfUjbJDgkj+ELzOwMZaePVMEZnFGZ2ZmH49Wl2F0TE0HEhy2sH3mzTV7BlIa0edCaEjEVzFwzlJ2eQAVncEYFZ87oTBFXU/jMiQtt7a9FWMcCaRl1q+2sSzcZjDNndIZWpVVVcAZnVGZ2pt1nk4KmZ4MwcnBNySF8vOqj2epzmZlrhrLTE6jgDM6o4MwZnenzLdkQtFmF1KxWqqJpGtLaLHELzpzRGVqVVlXBGZxRmdmZft2SHxHn65Hy+au+AafaTlPvzGHd0gvM7Axlp49UwRmcUZnZmT4vRE4O0a0H7k84t4rqtr2yf/UFZnaGstNHquAMzqjM7MzD9cC29tcTBPtCJT/FppzzXeNpcfYTrB/WemPmmqHs9AQqOIMzKjjzM5yxLPof3Tg0jU2v8fxVP3U1TxV71ZTv4swPceZI6Gd+Rj9zJDiDMypjnWnngdPsb/XTaplCOOOzvyXkB36Vsa3K1elnVHAGZ1RwZpdyAVLPo6DZZAUuM/ATV18FI+nFVHAGZ1Rw5u3OlIevGjYZXKaFsHPNl237XIrTWauJ3wZa9e2tOgBalVZVwRmcUZnZmWrdUpNb6ZZvqRyz5nxL8TXLXpgzRNif3bbXqWtm5lal7PRiKjiDMyo4s8vj81er9Uj+m2uZct/3uWb6z1Hv3KsqOIMzKjiDMypjndk/J84p0+tbgsMqhbBRzAuXjC07V+duUsEZnFHBGZxReSWulqeuFgeu2vE26cGDa7XUCSMxUgVncEYFZ3BGZawzfX7ginSoTTUiTZEzD1rTb675KLmKsWXn6txNKjiDMyo4gzMyjzanJjyjYca22DxKEmzf6Lbp8PsqRsrQi9GLqeAMzqiMdWbpD6E5jnVs2bk6d5MKzuCMCs7gjArO4IwKzuCMCs7gjArO4IwKzuCMCs7gjArO4IwKzuCMCs7gjArO4IzKX42g6ODRUpFnAAAAAElFTkSuQmCC'}};
+// ===== 럭키드로우 =====
+var DRAW_URL="https://script.google.com/macros/s/AKfycbx3Wk3O-pmr_KgmcvH-Yw11b8GRcKsm7V-boWg3j2qoDCWeFjWnHe5tHMNdfLC8MTDt/exec";  // Apps Script 웹앱 URL을 여기에 붙여 넣으세요
+var dn=document.getElementById('dn'),dp=document.getElementById('dp'),da=document.getElementById('da'),dgo=document.getElementById('dgo'),dmsg=document.getElementById('dmsg'),dform=document.getElementById('drawform'),ddone=document.getElementById('ddone');
+function dshow(t,c){dmsg.className='msg '+c;dmsg.textContent=t}
+function drawRefresh(){if(!dform)return;var done=false;try{done=localStorage.getItem('kaidec-draw-done')==='1'}catch(e){}
+ if(done){dform.hidden=true;ddone.hidden=false;ddone.textContent=T[LANG].dok+' '+T[LANG].ddup;return}
+ dform.hidden=false;ddone.hidden=true;
+ if(!DRAW_URL){dgo.disabled=true;dshow(T[LANG].dsoon,'err')}}
+dp.oninput=function(){dp.value=dp.value.replace(/\D/g,'').slice(0,4)};
+dgo.onclick=function(){
+ var n=dn.value.trim(),p=dp.value;
+ if(!n){dshow(T[LANG].dname,'err');dn.focus();return}
+ if(!/^\d{4}$/.test(p)){dshow(T[LANG].dphone,'err');dp.focus();return}
+ if(!da.checked){dshow(T[LANG].dagree,'err');return}
+ dgo.disabled=true;dshow(T[LANG].dsend,'ok');
+ fetch(DRAW_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:n,phone4:p})})
+ .then(function(r){return r.json()}).then(function(j){
+   if(j.ok||j.reason==='dup'){try{localStorage.setItem('kaidec-draw-done','1')}catch(e){}
+     dform.hidden=true;ddone.hidden=false;ddone.textContent=j.ok?T[LANG].dok:T[LANG].ddup}
+   else if(j.reason==='closed'){dshow(T[LANG].dclosed,'err')}
+   else{dgo.disabled=false;dshow(T[LANG].derr,'err')}})
+ .catch(function(){dgo.disabled=false;dshow(T[LANG].derr,'err')})};
+drawRefresh();
+document.getElementById('luckybn').onclick=function(e){e.preventDefault();document.getElementById('draw').scrollIntoView({behavior:'smooth',block:'start'})};
 var links=[].slice.call(document.querySelectorAll('#nav a'));
 links.forEach(function(a){a.onclick=function(e){e.preventDefault();document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth',block:'start'});links.forEach(function(x){x.classList.toggle('on',x===a)})}});
 </script>
