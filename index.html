@@ -97,6 +97,29 @@ section.card{scroll-margin-top:68px}
 @media(max-width:360px){.lucky{padding:12px 12px;gap:8px}.lucky .e{font-size:22px}.lucky .e:not(.pop):last-child{display:none}}
 .lucky small{display:block;font-weight:500;font-size:12px;opacity:.85}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* ===== 태블릿·PC 대응: 내용은 가운데 780px 안에, 배경은 가로 전체 ===== */
+:root{--cw:780px}
+.hero{padding-left:max(22px,calc((100% - var(--cw))/2));padding-right:max(22px,calc((100% - var(--cw))/2))}
+.nav{padding-left:max(12px,calc((100% - var(--cw))/2 + 2px));padding-right:max(12px,calc((100% - var(--cw))/2 + 2px))}
+main{padding-left:max(14px,calc((100% - var(--cw))/2));padding-right:max(14px,calc((100% - var(--cw))/2))}
+footer{padding-left:max(20px,calc((100% - var(--cw))/2));padding-right:max(20px,calc((100% - var(--cw))/2))}
+@media(min-width:700px){
+ .hero{padding-top:48px;padding-bottom:44px}
+ .hero h1{font-size:36px}
+ .hero .date{font-size:24px}.hero .venue{font-size:19px}
+ .hero .top{font-size:14px}
+ .nav a{font-size:15px;padding:8px 18px}
+ .card{padding:26px 28px}
+ .card h2{font-size:19px}
+ .ssid{font-size:34px}.pw{font-size:24px}
+ .slot{grid-template-columns:96px 1fr}.s{font-size:16px}
+ .lucky{padding:16px 22px}.lucky .mt{font-size:21px}.lucky small{font-size:14px}.lucky .e{font-size:34px}
+ .pz .im{height:120px}.pz img{max-height:120px}.pz.book .im{height:270px}.pz.book img{max-height:270px}
+ .pz .nm{font-size:14px}.pz .nm small{font-size:12px}
+ .draw .go{font-size:18px;padding:16px}
+ .rooms{grid-template-columns:1fr 1fr}
+}
+.lucky .mt{font-size:clamp(14px,4.3vw,17px)}
 footer{color:#b9c6ee;font-size:12px;text-align:center;padding:4px 20px 30px;background:#1d3a8a}
 </style>
 <header class="hero">
